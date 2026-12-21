@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daily perfect pitch</title>
+<meta name="claude:search" content="A daily ear-training game with ten hard perfect pitch questions. Players listen to synthesized notes, chords, bells and fast runs, then name the pitch on an on-screen piano keyboard. Each day brings a new set, scored like a word puzzle with a shareable result grid. Also called absolute pitch test, note identification quiz, ear trainer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Instrument+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d3534;--deep:#082322;--ink:#f4efe4;--soft:#a9c7c2;--ivory:#f6f1e6;--ebony:#161a1a;--coral:#ff6b4a;--gold:#f2c94c;--good:#5fd39a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header,main,footer{max-width:820px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{padding-top:28px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px}
+h1{font:400 clamp(32px,6vw,48px)/1.05 "Young Serif",Georgia,serif;margin:0}
+#meta{color:var(--soft);font-size:15px}
+#dots{display:flex;gap:6px;margin:22px 0 8px}
+#dots i{flex:1;height:8px;border-radius:4px;background:#ffffff1f}
+#dots i.cur{background:var(--ink)}
+#dots i.g{background:var(--good)}#dots i.y{background:var(--gold)}#dots i.x{background:var(--coral)}
+#stage{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px 28px;align-items:center;margin:22px 0 26px}
+#disc{width:clamp(120px,26vw,168px);aspect-ratio:1;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#ff8a6e,var(--coral));box-shadow:0 0 0 10px #ff6b4a22,0 0 0 22px #ff6b4a11,0 14px 30px #0006;display:grid;place-items:center;position:relative;transition:transform .15s}
+#disc:active{transform:scale(.96)}
+#disc svg{width:38%;fill:var(--deep)}
+#disc[disabled]{background:#3c5b58;box-shadow:0 0 0 10px #ffffff0d;cursor:default}
+#disc.on::after{content:"";position:absolute;inset:-10px;border-radius:50%;border:3px solid var(--coral);animation:ring 1s ease-out infinite}
+@keyframes ring{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+@media(prefers-reduced-motion:reduce){#disc.on::after{animation:none;opacity:.6}#disc{transition:none}}
+#qn{color:var(--soft);font-size:15px;margin:0}
+#qt{font:400 clamp(24px,4vw,32px)/1.15 "Young Serif",Georgia,serif;margin:4px 0 8px}
+#qd{margin:0;color:var(--soft);max-width:44ch}
+#plays{margin-top:10px;font-size:15px;color:var(--gold)}
+#kb{position:relative;display:flex;height:clamp(170px,32vw,230px);background:var(--deep);padding:10px 10px 12px;border-radius:14px;box-shadow:inset 0 6px 0 #0005}
+.w,.b{border:0;display:flex;align-items:end;justify-content:center;padding-bottom:10px;font-weight:700;font-size:15px;transition:background .12s}
+.w{flex:1;background:linear-gradient(#e8e2d4,var(--ivory) 18%);color:#2b3332;border-radius:0 0 8px 8px;margin:0 2px;box-shadow:inset 0 -6px 0 #d6cfbf}
+.b{position:absolute;top:10px;width:calc((100% - 20px)/7*.62);height:58%;background:linear-gradient(#2a3030,var(--ebony));color:#dfe7e5;border-radius:0 0 6px 6px;font-size:13px;box-shadow:inset 0 -5px 0 #000,2px 4px 6px #0007;z-index:2;line-height:1.1;text-align:center}
+.w:hover:not([disabled]){background:#fffdf7}.b:hover:not([disabled]){background:#3a4242}
+.w[disabled],.b[disabled]{cursor:default}
+.k.ok{background:var(--good)!important;color:#082322}
+.k.no{background:var(--coral)!important;color:#1a0a06}
+.k.near{background:var(--gold)!important;color:#1a1406}
+#fb{min-height:64px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}
+#fbt{font-size:17px;margin:0}
+#fbt b{font-family:"Young Serif",Georgia,serif;font-weight:400;font-size:22px}
+.btn{min-height:48px;padding:0 22px;border-radius:24px;border:0;background:var(--ink);color:var(--deep);font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px #ffffff40}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+#end{display:none;background:var(--deep);border-radius:18px;padding:clamp(20px,4vw,32px);margin:10px 0 30px}
+#end h2{font:400 clamp(30px,6vw,44px)/1.05 "Young Serif",Georgia,serif;margin:0 0 6px}
+#grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:18px 0}
+#grid div{aspect-ratio:1;border-radius:6px;display:grid;place-items:center;font-size:13px;font-weight:700;color:#082322}
+#grid .g{background:var(--good)}#grid .y{background:var(--gold)}#grid .x{background:var(--coral)}
+#rev{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 18px}
+#rev td{padding:7px 6px;border-top:1px solid #ffffff1a}
+#rev td:last-child{text-align:right;white-space:nowrap}
+#stats{display:flex;flex-wrap:wrap;gap:18px 36px;margin:6px 0 20px}
+#stats div b{display:block;font:400 34px/1 "Young Serif",Georgia,serif;color:var(--gold)}
+#stats div{color:var(--soft);font-size:14px}
+footer{color:var(--soft);font-size:14px;padding-bottom:30px}
+kbd{font:inherit;background:#ffffff1a;border-radius:4px;padding:0 5px}
+@media(max-width:560px){#stage{grid-template-columns:1fr;justify-items:center;text-align:center}#qd{margin-inline:auto}.b{font-size:0}.w{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Daily perfect pitch</h1>
+  <div id="meta"></div>
+</header>
+<main>
+  <div id="dots"></div>
+  <section id="game">
+    <div id="stage">
+      <button id="disc" aria-label="Play sound"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></button>
+      <div>
+        <p id="qn"></p>
+        <h2 id="qt">Ten notes, no reference.</h2>
+        <p id="qd">Press play to begin. Every question is answered by note name only, so octave does not matter.</p>
+        <div id="plays"></div>
+      </div>
+    </div>
+    <div id="kb" role="group" aria-label="Piano keyboard, one octave"></div>
+    <div id="fb"><p id="fbt">Keys: <kbd>A W S E D F T G Y H U J</kbd>, <kbd>Space</kbd> to play.</p><div class="row" id="acts"></div></div>
+  </section>
+  <section id="end">
+    <h2 id="score"></h2>
+    <p id="verdict" style="margin:0;color:var(--soft)"></p>
+    <div id="grid"></div>
+    <div class="row" style="margin-bottom:18px"><button class="btn" id="share">Copy result</button><span id="copied" style="align-self:center;color:var(--soft)"></span></div>
+    <div id="stats"></div>
+    <table id="rev"></table>
+    <p id="next" style="margin:0;color:var(--soft)"></p>
+  </section>
+</main>
+<footer>Green is exact, gold is one semitone off. Each sound can be heard twice. A new set arrives at midnight, your time.</footer>
+
+<script>
+{
+const NAMES=['C','C♯/D♭','D','D♯/E♭','E','F','F♯/G♭','G','G♯/A♭','A','A♯/B♭','B'];
+const SHORT=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const KEYS='awsedftgyhuj';
+const WHITE=[0,2,4,5,7,9,11],BLACK=[[1,1],[3,2],[6,4],[8,5],[10,6]];
+const $=id=>document.getElementById(id);
+
+// ---------- date + seed ----------
+const now=new Date();
+const pad=n=>String(n).padStart(2,'0');
+const today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const dayNo=Math.round((Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-Date.UTC(2026,11,20))/864e5)+1;
+function hash(s){let h=1779033703^s.length;for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19}return h>>>0}
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(hash('musicle-pp-'+today));
+const ri=(a,b)=>a+Math.floor(R()*(b-a+1));
+const pick=a=>a[Math.floor(R()*a.length)];
+
+// ---------- question builders ----------
+const B={
+  edge:()=>{const m=R()<.5?ri(24,35):ri(88,100);return{t:'Extreme register',d:'A pure sine tone at the very edge of hearing comfort. Name it.',ev:[{m,at:0,d:1.4,k:'sine'}],a:m}},
+  blip:()=>{const m=ri(50,82);return{t:'Blink and miss it',d:'A piano note lasting barely a tenth of a second.',ev:[{m,at:0,d:.11,k:'piano',cut:1}],a:m}},
+  buzz:()=>{const m=ri(40,76),k=pick(['saw','square']);return{t:'Harsh timbre',d:`A raw ${k==='saw'?'sawtooth':'square'} wave, full of overtones that pull your ear around.`,ev:[{m,at:0,d:1.2,k}],a:m}},
+  top:()=>{const lo=ri(48,70),hi=lo+ri(3,11);return{t:'Top of the interval',d:'Two notes sound together. Name the higher one.',ev:[{m:lo,at:0,d:1.6,k:'piano'},{m:hi,at:0,d:1.6,k:'piano'}],a:hi}},
+  bottom:()=>{const lo=ri(40,62),hi=lo+ri(2,10);return{t:'Bottom of the interval',d:'Two notes sound together. Name the lower one.',ev:[{m:lo,at:0,d:1.6,k:'piano'},{m:hi,at:0,d:1.6,k:'piano'}],a:lo}},
+  middle:()=>{const r=ri(46,62),c=pick([[0,4,7],[0,3,7],[0,5,7],[0,3,6],[0,4,8],[0,2,7]]),inv=ri(0,2);let ns=c.map(x=>r+x);for(let i=0;i<inv;i++){ns.push(ns.shift()+12)}ns.sort((x,y)=>x-y);return{t:'Inside the chord',d:'A three-note chord. Name the middle voice.',ev:ns.map(m=>({m,at:0,d:1.8,k:'piano'})),a:ns[1]}},
+  decoy:()=>{const k=ri(55,66),mel=[0,4,7,12,7].map(x=>k+x);let m;do{m=ri(52,76)}while(mel.some(x=>(x-m)%12===0));return{t:'After the decoy',d:'A short tune plays in one key to throw you off. Name only the final, separate note.',ev:[...mel.map((x,i)=>({m:x,at:i*.2,d:.22,k:'piano'})),{m,at:2.3,d:1.4,k:'piano'}],a:m}},
+  bell:()=>{const m=ri(60,79);return{t:'Ring the bell',d:'A bell with inharmonic partials. Name the pitch you hear as its fundamental.',ev:[{m,at:0,d:2.6,k:'bell'}],a:m}},
+  run:()=>{const ms=[];for(let i=0;i<6;i++)ms.push(ri(55,79));const p=ri(2,4);return{t:'Catch it in the run',d:`Six quick notes. Name note number ${p+1}.`,ev:ms.map((m,i)=>({m,at:i*.16,d:.17,k:'piano'})),a:ms[p]}},
+  rumble:()=>{const m=ri(21,33);return{t:'Down in the rumble',d:'A piano note near the bottom of the keyboard, where pitch turns to growl.',ev:[{m,at:0,d:2,k:'piano'}],a:m}},
+};
+const order=Object.keys(B);
+for(let i=order.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+const Q=order.map(k=>({key:k,...B[k]()}));
+
+// ---------- audio ----------
+let ctx,master,pianoWave,sq,sw;
+function initAudio(){
+  if(ctx)return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+  master=ctx.createGain();master.gain.value=.5;master.connect(comp);
+  const wave=amps=>{const re=new Float32Array(amps.length),im=new Float32Array(amps);return ctx.createPeriodicWave(re,im)};
+  pianoWave=wave([0,1,.55,.32,.22,.14,.09,.06,.04,.03,.02]);
+}
+const hz=m=>440*2**((m-69)/12);
+function voice(e,t0){
+  const f=hz(e.m),t=t0+e.at,g=ctx.createGain();g.connect(master);
+  const peak=e.k==='saw'||e.k==='square'?.14:e.k==='sine'?(e.m>85?.18:.5):.32;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+.006);
+  if(e.k==='piano'||e.k==='bell'){
+    if(e.cut||e.d<.3){g.gain.setValueAtTime(peak,t+e.d-.03);g.gain.linearRampToValueAtTime(0,t+e.d)}
+    else g.gain.exponentialRampToValueAtTime(.0005,t+e.d);
+  }else{g.gain.setValueAtTime(peak,t+e.d-.08);g.gain.linearRampToValueAtTime(0,t+e.d)}
+  const parts=e.k==='bell'?[[1,1],[2,.5],[2.76,.45],[4.07,.25],[5.4,.2],[6.8,.1]]:[[1,1]];
+  parts.forEach(([r,a])=>{
+    const o=ctx.createOscillator(),og=ctx.createGain();og.gain.value=a;
+    if(e.k==='piano')o.setPeriodicWave(pianoWave);
+    else if(e.k==='saw')o.type='sawtooth';else if(e.k==='square')o.type='square';else o.type='sine';
+    o.frequency.value=f*r;o.connect(og);og.connect(g);o.start(t);o.stop(t+e.d+.05);
+  });
+}
+function playEvents(ev){
+  initAudio();ctx.resume();
+  const t0=ctx.currentTime+.05;ev.forEach(e=>voice(e,t0));
+  return Math.max(...ev.map(e=>e.at+e.d))*1000;
+}
+
+// ---------- state ----------
+const SK='musicle-pp-'+today;
+let S={i:0,plays:0,ans:[],started:false};
+try{const s=JSON.parse(localStorage.getItem(SK));if(s&&Array.isArray(s.ans))S=s}catch(e){}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+window.claude?.hot?.snapshot?.(()=>S);
+
+const dist=(a,b)=>{const d=Math.abs(((a%12)-(b%12)+12)%12);return Math.min(d,12-d)};
+const grade=(q,g)=>{const d=dist(q.a,g);return d===0?'g':d===1?'y':'x'};
+
+// ---------- render ----------
+$('meta').textContent=`No. ${dayNo} · ${now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}`;
+$('kb').innerHTML=WHITE.map(p=>`<button class="k w" data-p="${p}" aria-label="${NAMES[p]}">${SHORT[p]}</button>`).join('')+
+  BLACK.map(([p,pos])=>`<button class="k b" data-p="${p}" aria-label="${NAMES[p]}" style="left:calc(10px + (100% - 20px)/7*${pos} - (100% - 20px)/7*.31)">${SHORT[p]}<br>${SHORT[(p+1)%12].replace('♯','')}♭</button>`).join('');
+const keys=[...document.querySelectorAll('.k')];
+const keyOf=p=>keys.find(k=>+k.dataset.p===p);
+
+function dots(){$('dots').innerHTML=Q.map((q,i)=>{const a=S.ans[i];return`<i class="${a!=null?grade(q,a):i===S.i&&S.started?'cur':''}"></i>`}).join('')}
+let playing=false;
+function setKeys(on){keys.forEach(k=>{k.disabled=!on})}
+function clearKeys(){keys.forEach(k=>k.classList.remove('ok','no','near'))}
+
+function showQ(){
+  dots();clearKeys();
+  if(S.i>=Q.length)return finish();
+  const q=Q[S.i];
+  $('qn').textContent=`Question ${S.i+1} of ${Q.length}`;
+  $('qt').textContent=q.t;$('qd').textContent=q.d;
+  const left=2-S.plays;
+  $('plays').textContent=left===2?'Two listens':left===1?'One listen left':'No listens left';
+  $('disc').disabled=left<=0||playing;
+  setKeys(S.plays>0);
+  $('fbt').innerHTML=S.plays>0?'Pick the note on the keyboard.':'Press play when you are ready.';
+  $('acts').innerHTML='';
+}
+function play(){
+  if(playing)return;
+  if(!S.started){S.started=true;save();showQ();}
+  if(S.i>=Q.length||S.plays>=2||S.ans[S.i]!=null)return;
+  S.plays++;save();playing=true;showQ();$('disc').classList.add('on');$('disc').disabled=true;
+  let ms;try{ms=playEvents(Q[S.i].ev)}catch(e){ms=0;$('fbt').textContent='Audio could not start in this browser.'}
+  setTimeout(()=>{playing=false;$('disc').classList.remove('on');if(S.ans[S.i]==null)showQ()},ms+150);
+}
+function answer(p){
+  const q=Q[S.i];if(!q||S.ans[S.i]!=null||S.plays===0)return;
+  S.ans[S.i]=p;save();
+  const gr=grade(q,p),right=((q.a%12)+12)%12;
+  setKeys(false);$('disc').disabled=true;
+  keyOf(right).classList.add('ok');if(gr!=='g')keyOf(p).classList.add(gr==='y'?'near':'no');
+  $('fbt').innerHTML=(gr==='g'?'Exactly right: ':gr==='y'?'One semitone off. It was ':'Not this time. It was ')+`<b>${NAMES[right]}</b>`;
+  $('acts').innerHTML=`<button class="btn ghost" id="hear">Hear it again</button><button class="btn" id="nx">${S.i===Q.length-1?'See results':'Next'}</button>`;
+  $('hear').onclick=()=>{try{playEvents(q.ev)}catch(e){}};
+  $('nx').onclick=()=>{S.i++;S.plays=0;save();showQ()};
+  $('nx').focus();dots();
+}
+function finish(){
+  $('acts').innerHTML='';$('game').style.display='none';$('end').style.display='block';dots();
+  const gs=Q.map((q,i)=>grade(q,S.ans[i]));
+  const exact=gs.filter(g=>g==='g').length,near=gs.filter(g=>g==='y').length;
+  $('score').textContent=`${exact} of 10 exact`;
+  $('verdict').textContent=(near?`Plus ${near} within a semitone. `:'')+(exact>=9?'That is the real thing.':exact>=7?'A very sharp ear.':exact>=4?'Solid, with room to grow.':'These are meant to be brutal. Come back tomorrow.');
+  $('grid').innerHTML=gs.map((g,i)=>`<div class="${g}">${i+1}</div>`).join('');
+  $('rev').innerHTML=Q.map((q,i)=>{const r=((q.a%12)+12)%12;return`<tr><td>${i+1}. ${q.t}</td><td>${gs[i]==='g'?NAMES[r]:`${SHORT[S.ans[i]]} → ${NAMES[r]}`}</td></tr>`}).join('');
+  // history
+  let H={};try{H=JSON.parse(localStorage.getItem('musicle-pp-hist'))||{}}catch(e){}
+  H[today]=exact;try{localStorage.setItem('musicle-pp-hist',JSON.stringify(H))}catch(e){}
+  const vals=Object.values(H),days=Object.keys(H).sort();
+  let streak=0;{const d=new Date(now);for(;;){const k=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;if(k in H){streak++;d.setDate(d.getDate()-1)}else break}}
+  $('stats').innerHTML=[[vals.length,'Days played'],[streak,'Day streak'],[(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1),'Average exact'],[Math.max(...vals),'Best day']].map(([v,l])=>`<div><b>${v}</b>${l}</div>`).join('');
+  const share=`Daily perfect pitch No. ${dayNo}: ${exact}/10\n`+gs.map(g=>g==='g'?'🟩':g==='y'?'🟨':'🟥').join('');
+  $('share').onclick=async()=>{try{await navigator.clipboard.writeText(share);$('copied').textContent='Copied'}catch(e){$('copied').textContent=share}};
+  const tick=()=>{const t=new Date(),m=new Date(t.getFullYear(),t.getMonth(),t.getDate()+1)-t;$('next').textContent=`Next set in ${Math.floor(m/36e5)}h ${Math.floor(m/6e4)%60}m.`};tick();setInterval(tick,30000);
+}
+
+$('disc').onclick=play;
+keys.forEach(k=>k.onclick=()=>answer(+k.dataset.p));
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();play();return}
+  const i=KEYS.indexOf(e.key.toLowerCase());if(i>=0&&!keys[0].disabled)answer(i);
+  if(e.key==='Enter'&&$('nx')&&document.activeElement!==$('nx'))$('nx').click();
+});
+if(S.ans[S.i]!=null&&S.i<Q.length){const p=S.ans[S.i];S.plays=Math.max(S.plays,1);S.ans[S.i]=null;answer(p)}else showQ();
+if(!S.started){setKeys(false);$('qn').textContent='Today';$('qt').textContent='Ten notes, no reference.';$('qd').textContent='Press play to begin. Answer by note name only; octave does not matter.';$('plays').textContent='Each sound can be heard twice';}
+}
+</script>
+</body>
+</html>
